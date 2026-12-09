@@ -1,6 +1,6 @@
 configVersion: 1.0.0
 componentName: drvWifiWincS02
-coreVersion: 5.9.0
+coreVersion: 5.9.2
 device: PIC32CM2532LE00048
 library: []
 dependency:
@@ -372,7 +372,7 @@ data:
       children:
       - children:
         - attributes:
-            value: '4096'
+            value: '1024'
           type: User
         type: Values
       type: Integer
@@ -383,7 +383,7 @@ data:
       children:
       - children:
         - attributes:
-            value: '4096'
+            value: '1024'
           type: User
         type: Values
       type: Integer
@@ -480,11 +480,23 @@ data:
       attributes:
         id: DRV_WIFI_WINC_SOCKET_TX_PKT_BUF_NUM
         label: Send Packet Buffers
+      children:
+      - children:
+        - attributes:
+            value: '2'
+          type: User
+        type: Values
       type: Integer
     DRV_WIFI_WINC_SOCKET_RX_PKT_BUF_NUM:
       attributes:
         id: DRV_WIFI_WINC_SOCKET_RX_PKT_BUF_NUM
         label: Receive Packet Buffers
+      children:
+      - children:
+        - attributes:
+            value: '2'
+          type: User
+        type: Values
       type: Integer
     DRV_WIFI_WINC_SOCKET_SLAB_ALLOC_MODE:
       attributes:

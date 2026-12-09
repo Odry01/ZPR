@@ -100,9 +100,12 @@ extern "C" {
 #define SYS_WINCS_MQTT_CLOUD_USER_NAME           "Admin"
 #define SYS_WINCS_MQTT_PASSWORD                  "Odry@300403"
 #define SYS_WINCS_MQTT_CLEAN_SESSION             true
-#define SYS_WINCS_MQTT_KEEP_ALIVE_TIME           300
+#define SYS_WINCS_MQTT_KEEP_ALIVE_TIME           30
+#define SYS_WINCS_MQTT_SUB_TOPIC_0               "ZPR/Sensor/Data/Out"
+#define SYS_WINCS_MQTT_SUB_TOPIC_0_QOS           SYS_WINCS_MQTT_QOS1
 
-#define SYS_WINCS_MQTT_PUB_TOPIC_NAME            "ZPR/Sensor"
+
+#define SYS_WINCS_MQTT_PUB_TOPIC_NAME            "ZPR/Sensor/Data/In"
 #define SYS_WINCS_MQTT_PUB_MSG                   "ZPR"
 #define SYS_WINCS_MQTT_PUB_MSG_QOS_TYPE          SYS_WINCS_MQTT_QOS1
 #define SYS_WINCS_MQTT_PUB_MSG_RETAIN            false
@@ -115,7 +118,7 @@ extern "C" {
 
 /* TIME System Service Configuration Options */
 #define SYS_TIME_INDEX_0                            (0)
-#define SYS_TIME_MAX_TIMERS                         (5)
+#define SYS_TIME_MAX_TIMERS                         (7)
 #define SYS_TIME_HW_COUNTER_WIDTH                   (16)
 #define SYS_TIME_HW_COUNTER_PERIOD                  (0xFFFFU)
 #define SYS_TIME_HW_COUNTER_HALF_PERIOD             (SYS_TIME_HW_COUNTER_PERIOD>>1)
@@ -141,7 +144,7 @@ extern "C" {
 #define SYS_CONSOLE_DEVICE_MAX_INSTANCES   			(1U)
 #define SYS_CONSOLE_UART_MAX_INSTANCES 	   			(0U)
 #define SYS_CONSOLE_USB_CDC_MAX_INSTANCES 	   		(1U)
-#define SYS_CONSOLE_PRINT_BUFFER_SIZE        		(8192U)
+#define SYS_CONSOLE_PRINT_BUFFER_SIZE        		(2048U)
 
 #define SYS_CONSOLE_USB_CDC_READ_WRITE_BUFFER_SIZE 	(512)
 
@@ -173,10 +176,10 @@ extern "C" {
 #define WDRV_WINC_DEV_SOCK_SLAB_NUM         1
 #define WDRV_WINC_DEV_SOCK_SLAB_SZ          1024
 #define WINC_SOCK_NUM_SOCKETS               1
-#define WINC_SOCK_BUF_RX_SZ                 4096
-#define WINC_SOCK_BUF_TX_SZ                 4096
-#define WINC_SOCK_BUF_RX_PKT_BUF_NUM        5
-#define WINC_SOCK_BUF_TX_PKT_BUF_NUM        5
+#define WINC_SOCK_BUF_RX_SZ                 1024
+#define WINC_SOCK_BUF_TX_SZ                 1024
+#define WINC_SOCK_BUF_RX_PKT_BUF_NUM        2
+#define WINC_SOCK_BUF_TX_PKT_BUF_NUM        2
 #define WDRV_WINC_MOD_DISABLE_SYSLOG
 #define WDRV_WINC_MOD_DISABLE_HTTP
 
@@ -238,7 +241,7 @@ extern "C" {
 #define SYS_WINCS_WIFI_STA_SSID				"Mat_net"
 #define SYS_WINCS_WIFI_STA_PWD        		"OK0130@july0720"
 #define SYS_WINCS_WIFI_STA_SECURITY			SYS_WINCS_WIFI_SECURITY_WPA2 
-#define SYS_WINCS_WIFI_STA_AUTOCONNECT   	true
+#define SYS_WINCS_WIFI_STA_AUTOCONNECT   	false
 
 
 #define SYS_WINCS_WIFI_COUNTRYCODE          "EMEA"

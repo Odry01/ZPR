@@ -398,10 +398,10 @@ void SYS_Initialize ( void* data )
 
     NVMCTRL_Initialize();
 
-
-    ADC_Initialize();
     SUPC_Initialize();
 
+
+    ADC_Initialize();
     RTC_Initialize();
 
     TC2_TimerInitialize();

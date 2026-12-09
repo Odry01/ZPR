@@ -1,6 +1,6 @@
 configVersion: 1.0.0
-coreVersion: 5.9.0
-spaHostVersion: 1.3.0
+coreVersion: 5.9.2
+spaHostVersion: 1.3.1
 device: PIC32CM2532LE00048
 deviceLibrary: {}
 groupModules: []
@@ -48,9 +48,9 @@ generatedFileHashHistoryMap:
 - file: ..\src\config\default\PIC32CM2532LE00048.ld
   hash: def9f001832dccae60e7e1c10a291e2dfa36ba9f13f7a0057c44e7de27617d2e
 - file: ..\src\config\default\configuration.h
-  hash: 6e1686c8e032c034931f07ac8123639b6d0eb28feff3f84c788f55998ec6953f
+  hash: c53710dad0aa661c44efe50a00954a44a9936955b97306d2c9d6c3323f10c494
 - file: ..\src\config\default\definitions.h
-  hash: 1d6da7ba6e5d2d93d3dfdc2a7e95dad5dde9a2f62513c7d09e0a1f361de9e5d3
+  hash: 9a0eb99799307dc18c12c0159bd2167149897b259b6c46c45cd87f1337d0dc27
 - file: ..\src\config\default\device.h
   hash: 3a1677e1e098605688f4f8c22629b75053467050ce2eff14a4720a5ca3293957
 - file: ..\src\config\default\device_cache.h
@@ -224,7 +224,7 @@ generatedFileHashHistoryMap:
 - file: ..\src\config\default\exceptions.c
   hash: 4460457d985f664a3dcd5a719dd869dec9348b072e04671de668948ee99faa56
 - file: ..\src\config\default\initialization.c
-  hash: 745eb431e2e48335391a29b15fa1c3e9f2564e0263349a0310b05659e53ae623
+  hash: c05ccc2a0467e355c1fcab2c5f47493a5bf40441688a65141f59696df7c104b2
 - file: ..\src\config\default\interrupts.c
   hash: 7c925f1af1b2ab4bd8efbd2cf29ce260271fcf0d4baf78874e614ab7d6a68581
 - file: ..\src\config\default\interrupts.h
@@ -282,7 +282,7 @@ generatedFileHashHistoryMap:
 - file: ..\src\config\default\peripheral\rtc\plib_rtc.h
   hash: bdf3d4485e99a4bca8b0569ffc8bc4f5cc63a3e1493d125dfa4ce4a633481e6b
 - file: ..\src\config\default\peripheral\rtc\plib_rtc_timer.c
-  hash: 3960f3799dc7ecebdc259fc16409f8ae676ab1f2e843411394415a2670fc38ba
+  hash: 149484e4bc8357745c69a1415acacb51352ca3e85bb1e657225a6e7fb7e1dd07
 - file: ..\src\config\default\peripheral\sercom\i2c_master\plib_sercom0_i2c_master.c
   hash: 41f5c4335dff3fe2e132ae32574c4b12c634374e36e3d31c12a8379084fbca23
 - file: ..\src\config\default\peripheral\sercom\i2c_master\plib_sercom0_i2c_master.h
@@ -352,9 +352,9 @@ generatedFileHashHistoryMap:
 - file: ..\src\config\default\system\int\sys_int_mapping.h
   hash: 8e6e231f4debf9f25707af7aa1af1f07fbd93596e8045030991b7685290d354c
 - file: ..\src\config\default\system\mqtt\src\sys_wincs_mqtt_service.c
-  hash: b6b90e427eac0d8d611ef40e32e4ebfed307927a23a624252880e3a386a12fed
+  hash: fa91d0f5d7b24be107192b11995175791cf8bac9e7ff5c0096c5e157cae63c98
 - file: ..\src\config\default\system\mqtt\sys_wincs_mqtt_service.h
-  hash: 784fc04c81e5e812eb3d03fdfc37efa1d74770cd1c268b17bc21b608c391ee49
+  hash: 77585a95a4864144164c83404c51d5d0c7fe70504703ff345e0599637ca6d658
 - file: ..\src\config\default\system\net\src\sys_wincs_net_service.c
   hash: 29a2e2eac9b3f666f8d028fccd50b7982768b52ce0b0d03106561aa1aa752685
 - file: ..\src\config\default\system\net\sys_wincs_net_service.h
@@ -428,7 +428,7 @@ generatedFileHashHistoryMap:
 - file: ..\src\config\default\usb\usb_hub.h
   hash: 66a9362619640002d6c8fe6335e044dd7c9cd4fe834d1b2487aa172a08af644b
 - file: ..\src\config\default\usb_device_init_data.c
-  hash: d54f12a6db64416380280022399da3a1aff98a4c2d7e0a1959199be0faee3d10
+  hash: 15bec6696630046382e1fa6a7a7137b4a58833f3edc76759996ab4431b5fd8e8
 - file: ..\src\config\default\user.h
   hash: 451e0878e9fcf6cf9fab046c1452ea662757988346c7f39e6bc98478ca25f995
 - file: ..\src\console_driver.c

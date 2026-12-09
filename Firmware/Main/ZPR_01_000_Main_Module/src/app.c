@@ -230,20 +230,17 @@ void APP_Tasks(void)
 
         case APP_STATE_WINCS02_DRIVER_OPERATION:
         {
-            WINCS02_DRIVER_Set_Task_Start_Status(true);
-            WDT_Clear();
-            appData.state = APP_STATE_WAIT_FOR_FINISH_WINCS02_DRIVER_OPERATION;
-            //            if (APP_Get_SPI_Error_Status() == false)
-            //            {
-            //                WINCS02_DRIVER_Set_Task_Start_Status(true);
-            //                WDT_Clear();
-            //                appData.state = APP_STATE_WAIT_FOR_FINISH_WINCS02_DRIVER_OPERATION;
-            //            }
-            //            else
-            //            {
-            //                WDT_Clear();
-            //                appData.state = APP_STATE_CONSOLE_DRIVER_OPERATION;
-            //            }
+            if (APP_Get_SPI_Error_Status() == false)
+            {
+                WINCS02_DRIVER_Set_Task_Start_Status(true);
+                WDT_Clear();
+                appData.state = APP_STATE_WAIT_FOR_FINISH_WINCS02_DRIVER_OPERATION;
+            }
+            else
+            {
+                WDT_Clear();
+                appData.state = APP_STATE_CONSOLE_DRIVER_OPERATION;
+            }
             break;
         }
 

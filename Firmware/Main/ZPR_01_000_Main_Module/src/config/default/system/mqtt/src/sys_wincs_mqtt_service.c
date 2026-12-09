@@ -414,6 +414,36 @@ SYS_WINCS_RESULT_t SYS_WINCS_MQTT_SrvCtrl
             return SYS_WINCS_WIFI_GetWincsStatus(status, __FUNCTION__, __LINE__);  
         }
         
+        /**<Subscribe to Topics */
+        case SYS_WINCS_MQTT_SUBS_TOPIC:
+        {
+            SYS_WINCS_MQTT_FRAME_t *mqttFrame = (SYS_WINCS_MQTT_FRAME_t *)mqttHandle;
+            
+            if(mqttFrame->protoVer == SYS_WINCS_MQTT_PROTO_VER_3)
+            {
+                status =  WDRV_WINC_MQTTSubscribe(wdrvHandle, mqttFrame->qos,
+                        mqttFrame->topic ,        NULL,
+                        SYS_WINCS_MQTT_SubscribeCallback, 0);
+            }
+            else if(mqttFrame->protoVer == SYS_WINCS_MQTT_PROTO_VER_5)
+            {
+                WDRV_WINC_MQTT_SUB_PROP *mqtt_sub_prop =
+                    (WDRV_WINC_MQTT_SUB_PROP *)&mqttFrame->subscribeProp;
+                
+                status =  WDRV_WINC_MQTTSubscribe(wdrvHandle, mqttFrame->qos,
+                        mqttFrame->topic ,        mqtt_sub_prop,
+                        SYS_WINCS_MQTT_SubscribeCallback, 0);
+            }
+            return SYS_WINCS_WIFI_GetWincsStatus(status, __FUNCTION__, __LINE__);
+        }
+	
+        /* Un-subscribe from a topic */
+        case SYS_WINCS_MQTT_UNSUBSCRIBE:
+        {
+            char *topicName = (char *)mqttHandle;
+            status =  WDRV_WINC_MQTTUnsubscribe(wdrvHandle, topicName);
+            return SYS_WINCS_WIFI_GetWincsStatus(status, __FUNCTION__, __LINE__);
+        }
         /**<Configure the MQTT Application Callback*/ 
         case SYS_WINCS_MQTT_SET_CALLBACK:
         {

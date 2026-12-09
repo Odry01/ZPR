@@ -28,6 +28,7 @@
 // *****************************************************************************
 
 #include "wincs02_driver.h"
+
 #include "system/wifi/sys_wincs_wifi_service.h"
 #include "system/mqtt/sys_wincs_mqtt_service.h"
 
@@ -43,9 +44,34 @@
 
 WINCS02_DRIVER_DATA wincs02_driverData;
 WINCS02_PAYLOAD_DATA wincs02_payloadData;
-SYS_WINCS_WIFI_PARAM_t WIFI_CONFIG;
-SYS_WINCS_MQTT_CFG_t MQTT_CONFIG;
-SYS_WINCS_MQTT_FRAME_t MQTT_PUBLISH;
+
+static SYS_WINCS_WIFI_PARAM_t WIFI_CONFIG = {
+    .mode = SYS_WINCS_WIFI_DEVMODE,
+    .ssid = SYS_WINCS_WIFI_STA_SSID,
+    .passphrase = SYS_WINCS_WIFI_STA_PWD,
+    .security = SYS_WINCS_WIFI_STA_SECURITY,
+    .autoConnect = SYS_WINCS_WIFI_STA_AUTOCONNECT
+};
+
+static SYS_WINCS_MQTT_CFG_t MQTT_CONFIG = {
+    .url = SYS_WINCS_MQTT_CLOUD_URL,
+    .port = SYS_WINCS_MQTT_CLOUD_PORT,
+    .clientId = SYS_WINCS_MQTT_CLIENT_ID,
+    .username = SYS_WINCS_MQTT_CLOUD_USER_NAME,
+    .password = SYS_WINCS_MQTT_PASSWORD,
+    .tlsIdx = SYS_WINCS_MQTT_TLS_ENABLE,
+    .protoVer = SYS_WINCS_MQTT_PROTO_VERSION,
+    .cleanSession = SYS_WINCS_MQTT_CLEAN_SESSION,
+    .keepAliveTime = SYS_WINCS_MQTT_KEEP_ALIVE_TIME
+};
+
+static SYS_WINCS_MQTT_FRAME_t MQTT_PUBLISH = {
+    .topic = SYS_WINCS_MQTT_PUB_TOPIC_NAME,
+    .message = wincs02_driverData.MQTT_MESSAGE,
+    .qos = SYS_WINCS_MQTT_PUB_MSG_QOS_TYPE,
+    .retain = SYS_WINCS_MQTT_PUB_MSG_RETAIN,
+    .protoVer = SYS_WINCS_MQTT_PROTO_VERSION
+};
 
 // *****************************************************************************
 // *****************************************************************************
@@ -57,10 +83,17 @@ SYS_WINCS_WIFI_CALLBACK_t WINCS02_DRIVER_WIFI_Callback(SYS_WINCS_WIFI_EVENT_t EV
 {
     switch (EVENT)
     {
+        case SYS_WINCS_WIFI_REG_DOMAIN_SET_ACK:
+        {
+            wincs02_driverData.REG_DOMAIN_SET = true;
+            //            SYS_CONSOLE_MESSAGE("SYS_WINCS_WIFI_REG_DOMAIN_SET_ACK\r\n");
+            break;
+        }
+
         case SYS_WINCS_WIFI_CONNECTED:
         {
             wincs02_driverData.WIFI_CONNECT_STATUS = true;
-            SYS_CONSOLE_MESSAGE("SYS_WINCS_WIFI_CONNECTED\r\n");
+            //            SYS_CONSOLE_MESSAGE("SYS_WINCS_WIFI_CONNECTED\r\n");
             break;
         }
 
@@ -68,32 +101,21 @@ SYS_WINCS_WIFI_CALLBACK_t WINCS02_DRIVER_WIFI_Callback(SYS_WINCS_WIFI_EVENT_t EV
         {
             wincs02_driverData.WIFI_CONNECT_STATUS = false;
             wincs02_driverData.IPV4_ADDRESS_ASSIGN_STATUS = false;
-            wincs02_driverData.SNTP_UP_STATUS = false;
-            SYS_CONSOLE_MESSAGE("SYS_WINCS_WIFI_DISCONNECTED\r\n");
+            //            SYS_CONSOLE_MESSAGE("SYS_WINCS_WIFI_DISCONNECTED\r\n");
             break;
         }
 
         case SYS_WINCS_WIFI_DHCP_IPV4_COMPLETE:
         {
             wincs02_driverData.IPV4_ADDRESS_ASSIGN_STATUS = true;
-            SYS_CONSOLE_MESSAGE("SYS_WINCS_WIFI_DHCP_IPV4_COMPLETE\r\n");
-            break;
-        }
-
-        case SYS_WINCS_WIFI_SNTP_UP:
-        {
-            wincs02_driverData.SNTP_UP_STATUS = true;
-            wincs02_driverData.UTC_TIME_SYNC = true;
-            uint32_t UNIX_TIME = *((uint32_t *) WIFI_HANDLE);
-            RTC_DRIVER_Set_NTP_Time(UNIX_TIME);
-            SYS_CONSOLE_MESSAGE("SYS_WINCS_WIFI_SNTP_UP\r\n");
+            //            SYS_CONSOLE_MESSAGE("SYS_WINCS_WIFI_DHCP_IPV4_COMPLETE\r\n");
             break;
         }
 
         case SYS_WINCS_WIFI_CONNECT_FAILED:
         {
             wincs02_driverData.WIFI_CONNECT_STATUS = false;
-            SYS_CONSOLE_MESSAGE("SYS_WINCS_WIFI_CONNECT_FAILED\r\n");
+            //            SYS_CONSOLE_MESSAGE("SYS_WINCS_WIFI_CONNECT_FAILED\r\n");
             break;
         }
 
@@ -101,7 +123,7 @@ SYS_WINCS_WIFI_CALLBACK_t WINCS02_DRIVER_WIFI_Callback(SYS_WINCS_WIFI_EVENT_t EV
         {
             wincs02_driverData.WIFI_CONNECT_STATUS = false;
             wincs02_driverData.IPV4_ADDRESS_ASSIGN_STATUS = false;
-            wincs02_driverData.SNTP_UP_STATUS = false;
+            //            SYS_CONSOLE_MESSAGE("SYS_WINCS_WIFI_ERROR\r\n");
             break;
         }
 
@@ -110,6 +132,7 @@ SYS_WINCS_WIFI_CALLBACK_t WINCS02_DRIVER_WIFI_Callback(SYS_WINCS_WIFI_EVENT_t EV
             break;
         }
     }
+    return SYS_WINCS_PASS;
 }
 
 SYS_WINCS_MQTT_CALLBACK_t WINCS02_DRIVER_MQTT_Callback(SYS_WINCS_MQTT_EVENT_t EVENT, SYS_WINCS_MQTT_HANDLE_t MQTT_HANDLE)
@@ -119,40 +142,40 @@ SYS_WINCS_MQTT_CALLBACK_t WINCS02_DRIVER_MQTT_Callback(SYS_WINCS_MQTT_EVENT_t EV
         case SYS_WINCS_MQTT_CONNECTED:
         {
             wincs02_driverData.MQTT_CONNECT_STATUS = true;
-            SYS_CONSOLE_MESSAGE("SYS_WINCS_MQTT_CONNECTED\r\n");
+            //            SYS_CONSOLE_MESSAGE("SYS_WINCS_MQTT_CONNECTED\r\n");
             break;
         }
 
         case SYS_WINCS_MQTT_DISCONNECTED:
         {
             wincs02_driverData.MQTT_CONNECT_STATUS = false;
-            SYS_CONSOLE_MESSAGE("SYS_WINCS_MQTT_DISCONNECTED\r\n");
+            //            SYS_CONSOLE_MESSAGE("SYS_WINCS_MQTT_DISCONNECTED\r\n");
             break;
         }
 
         case SYS_WINCS_MQTT_PUBLISH_ACK:
         {
-            SYS_CONSOLE_MESSAGE("SYS_WINCS_MQTT_PUBLISH_ACK\r\n");
+            //            SYS_CONSOLE_MESSAGE("SYS_WINCS_MQTT_PUBLISH_ACK\r\n");
             break;
         }
 
         case SYS_WINCS_MQTT_PUBLISH_MSG_ACK:
         {
             wincs02_driverData.MQTT_PUBLISH_COMPLETE = true;
-            SYS_CONSOLE_MESSAGE("SYS_WINCS_MQTT_PUBLISH_MSG_ACK\r\n");
+            //            SYS_CONSOLE_MESSAGE("SYS_WINCS_MQTT_PUBLISH_MSG_ACK\r\n");
             break;
         }
 
         case SYS_WINCS_MQTT_SUBCRIBE_ACK:
         {
-            SYS_CONSOLE_MESSAGE("SYS_WINCS_MQTT_SUBCRIBE_ACK\r\n");
+            //            SYS_CONSOLE_MESSAGE("SYS_WINCS_MQTT_SUBCRIBE_ACK\r\n");
             break;
         }
 
         case SYS_WINCS_MQTT_SUBCRIBE_MSG:
         {
             wincs02_driverData.MQTT_SUBSCRIBE_COMPLETE = true;
-            SYS_CONSOLE_MESSAGE("SYS_WINCS_MQTT_SUBCRIBE_MSG\r\n");
+            //            SYS_CONSOLE_MESSAGE("SYS_WINCS_MQTT_SUBCRIBE_MSG\r\n");
             break;
         }
 
@@ -196,28 +219,6 @@ void WINCS02_DRIVER_Set_Task_Completed_Status(bool STATUS)
     wincs02_driverData.WINCS02_TASK_COMPLETED = STATUS;
 }
 
-void WINCS02_DRIVER_WIFI_Config(void)
-{
-    WIFI_CONFIG.mode = SYS_WINCS_WIFI_DEVMODE;
-    WIFI_CONFIG.ssid = SYS_WINCS_WIFI_STA_SSID;
-    WIFI_CONFIG.passphrase = SYS_WINCS_WIFI_STA_PWD;
-    WIFI_CONFIG.security = SYS_WINCS_WIFI_STA_SECURITY;
-    WIFI_CONFIG.autoConnect = SYS_WINCS_WIFI_STA_AUTOCONNECT;
-}
-
-void WINCS02_DRIVER_MQTT_Config(void)
-{
-    MQTT_CONFIG.url = SYS_WINCS_MQTT_CLOUD_URL;
-    MQTT_CONFIG.port = SYS_WINCS_MQTT_CLOUD_PORT;
-    MQTT_CONFIG.clientId = SYS_WINCS_MQTT_CLIENT_ID;
-    MQTT_CONFIG.username = SYS_WINCS_MQTT_CLOUD_USER_NAME;
-    MQTT_CONFIG.password = SYS_WINCS_MQTT_PASSWORD;
-    MQTT_CONFIG.tlsIdx = SYS_WINCS_MQTT_TLS_ENABLE;
-    MQTT_CONFIG.protoVer = SYS_WINCS_MQTT_PROTO_VERSION;
-    MQTT_CONFIG.cleanSession = SYS_WINCS_MQTT_CLEAN_SESSION;
-    MQTT_CONFIG.keepAliveTime = SYS_WINCS_MQTT_KEEP_ALIVE_TIME;
-}
-
 void WINCS02_DRIVER_Set_App_Data(uint32_t MCU_SN_0, uint32_t MCU_SN_1, uint32_t MCU_SN_2, uint32_t MCU_SN_3, float FW_VERSION)
 {
     wincs02_payloadData.MCU_SN_0 = MCU_SN_0;
@@ -227,9 +228,8 @@ void WINCS02_DRIVER_Set_App_Data(uint32_t MCU_SN_0, uint32_t MCU_SN_1, uint32_t 
     wincs02_payloadData.FW_VERSION = FW_VERSION;
 }
 
-void WINCS02_DRIVER_Set_Battery_Data(uint8_t CHARGER_STATUS, float BATTERY_VOLTAGE)
+void WINCS02_DRIVER_Set_Battery_Data(float BATTERY_VOLTAGE)
 {
-    wincs02_payloadData.CHARGER_STATUS = CHARGER_STATUS;
     wincs02_payloadData.BATTERY_VOLTAGE = BATTERY_VOLTAGE;
 }
 
@@ -241,28 +241,14 @@ void WINCS02_DRIVER_Set_SHT4X_Data(float CELSIUS_TEMPERATURE, float FAHRENHEIT_T
 }
 
 void WINCS02_DRIVER_Set_Message_Payload(void)
-{
-    //    sprintf
-    //            (
-    //             wincs02_driverData.MQTT_MESSAGE,
-    //             "{\"MCU SN\":%lX%lX%lX%lX,\"FIRMWARE VERSION\":%.2f,\"CHARGER STATUS\":%u,\"BATTERY VOLTAGE\":%.2f,\"TEMPERATURE\":%.2f,\"HUMIDITY\":%.2f}",
-    //             wincs02_payloadData.MCU_SN_0, wincs02_payloadData.MCU_SN_1, wincs02_payloadData.MCU_SN_2, wincs02_payloadData.MCU_SN_3, wincs02_payloadData.FW_VERSION, wincs02_payloadData.CHARGER_STATUS, wincs02_payloadData.BATTERY_VOLTAGE, wincs02_payloadData.CELSIUS_TEMPERATURE, wincs02_payloadData.HUMIDITY
-    //             );
-    sprintf
+{ 
+    snprintf
             (
              wincs02_driverData.MQTT_MESSAGE,
-             "%lX%lX%lX%lX;%.2f;%u;%.2f;%.2f;%.2f",
-             wincs02_payloadData.MCU_SN_0, wincs02_payloadData.MCU_SN_1, wincs02_payloadData.MCU_SN_2, wincs02_payloadData.MCU_SN_3, wincs02_payloadData.FW_VERSION, wincs02_payloadData.CHARGER_STATUS, wincs02_payloadData.BATTERY_VOLTAGE, wincs02_payloadData.CELSIUS_TEMPERATURE, wincs02_payloadData.HUMIDITY
+             sizeof (wincs02_driverData.MQTT_MESSAGE),
+             "%lX%lX%lX%lX;%.2f;3;%.2f;%.2f;%.2f;",
+             wincs02_payloadData.MCU_SN_0, wincs02_payloadData.MCU_SN_1, wincs02_payloadData.MCU_SN_2, wincs02_payloadData.MCU_SN_3, wincs02_payloadData.FW_VERSION, wincs02_payloadData.BATTERY_VOLTAGE, wincs02_payloadData.CELSIUS_TEMPERATURE, wincs02_payloadData.HUMIDITY
              );
-}
-
-void WINCS02_DRIVER_Set_MQTT_Publish_Payload(void)
-{
-    MQTT_PUBLISH.topic = SYS_WINCS_MQTT_PUB_TOPIC_NAME;
-    MQTT_PUBLISH.message = wincs02_driverData.MQTT_MESSAGE;
-    MQTT_PUBLISH.qos = SYS_WINCS_MQTT_PUB_MSG_QOS_TYPE;
-    MQTT_PUBLISH.retain = SYS_WINCS_MQTT_PUB_MSG_RETAIN;
-    MQTT_PUBLISH.protoVer = SYS_WINCS_MQTT_PROTO_VERSION;
 }
 
 // *****************************************************************************
@@ -283,9 +269,7 @@ void WINCS02_DRIVER_Tasks(void)
     {
         case WINCS02_DRIVER_STATE_INIT:
         {
-            WINCS02_DRIVER_WIFI_Config();
-            WINCS02_DRIVER_MQTT_Config();
-            SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_INIT\r\n");
+            //            SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_INIT\r\n");
             wincs02_driverData.state = WINCS02_DRIVER_STATE_CHECK_DRIVER_STATUS;
             break;
         }
@@ -316,7 +300,7 @@ void WINCS02_DRIVER_Tasks(void)
         {
             if (SYS_WINCS_WIFI_SrvCtrl(SYS_WINCS_WIFI_OPEN_DRIVER, &wincs02_driverData.WINCS02_HANDLE) == SYS_WINCS_PASS)
             {
-                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_OPEN_DRIVER\r\n");
+                //                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_OPEN_DRIVER\r\n");
                 wincs02_driverData.state = WINCS02_DRIVER_STATE_WIFI_CALLBACK_REGISTER;
             }
             else
@@ -330,7 +314,7 @@ void WINCS02_DRIVER_Tasks(void)
         {
             if (SYS_WINCS_WIFI_SrvCtrl(SYS_WINCS_WIFI_SET_CALLBACK, SYS_WINCS_WIFI_CallbackHandler) == SYS_WINCS_PASS)
             {
-                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_WIFI_CALLBACK_REGISTER\r\n");
+                //                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_WIFI_CALLBACK_REGISTER\r\n");
                 wincs02_driverData.state = WINCS02_DRIVER_STATE_MQTT_CALLBACK_REGISTER;
             }
             break;
@@ -340,17 +324,27 @@ void WINCS02_DRIVER_Tasks(void)
         {
             if (SYS_WINCS_MQTT_SrvCtrl(SYS_WINCS_MQTT_SET_CALLBACK, SYS_WINCS_MQTT_CallbackHandler) == SYS_WINCS_PASS)
             {
-                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_MQTT_CALLBACK_REGISTER\r\n");
-                wincs02_driverData.state = WINCS02_DRIVER_STATE_SET_SNTP_SERVER;
+                //                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_MQTT_CALLBACK_REGISTER\r\n");
+                wincs02_driverData.state = WINCS02_DRIVER_STATE_SET_REG_DOMAIN;
             }
             break;
         }
 
-        case WINCS02_DRIVER_STATE_SET_SNTP_SERVER:
+        case WINCS02_DRIVER_STATE_SET_REG_DOMAIN:
         {
-            if (SYS_WINCS_WIFI_SrvCtrl(SYS_WINCS_WIFI_SET_SNTP, SYS_WINCS_WIFI_SNTP_ADDRESS) == SYS_WINCS_PASS)
+            if (SYS_WINCS_WIFI_SrvCtrl(SYS_WINCS_WIFI_SET_REG_DOMAIN, SYS_WINCS_WIFI_COUNTRYCODE) == SYS_WINCS_PASS)
             {
-                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_SET_SNTP_SERVER\r\n");
+                //                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_SET_REG_DOMAIN\r\n");
+                wincs02_driverData.state = WINCS02_DRIVER_STATE_WAIT_FOR_SET_REG_DOMAIN;
+            }
+            break;
+        }
+
+        case WINCS02_DRIVER_STATE_WAIT_FOR_SET_REG_DOMAIN:
+        {
+            if (wincs02_driverData.REG_DOMAIN_SET == true)
+            {
+                //                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_WAIT_FOR_SET_REG_DOMAIN\r\n");
                 wincs02_driverData.state = WINCS02_DRIVER_STATE_WIFI_CFG;
             }
             break;
@@ -360,8 +354,8 @@ void WINCS02_DRIVER_Tasks(void)
         {
             if (SYS_WINCS_WIFI_SrvCtrl(SYS_WINCS_WIFI_SET_PARAMS, &WIFI_CONFIG) == SYS_WINCS_PASS)
             {
-                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_WIFI_CFG\r\n");
-                wincs02_driverData.state = WINCS02_DRIVER_STATE_WAIT_FOR_IPV4;
+                //                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_WIFI_CFG\r\n");
+                wincs02_driverData.state = WINCS02_DRIVER_STATE_MQTT_CFG;
             }
             else
             {
@@ -370,41 +364,11 @@ void WINCS02_DRIVER_Tasks(void)
             break;
         }
 
-        case WINCS02_DRIVER_STATE_WAIT_FOR_IPV4:
-        {
-            if (wincs02_driverData.IPV4_ADDRESS_ASSIGN_STATUS == true)
-            {
-                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_WAIT_FOR_IPV4\r\n");
-                wincs02_driverData.state = WINCS02_DRIVER_STATE_GET_TIME;
-            }
-            break;
-        }
-
-        case WINCS02_DRIVER_STATE_GET_TIME:
-        {
-            if (SYS_WINCS_WIFI_SrvCtrl(SYS_WINCS_WIFI_GET_TIME, NULL) == SYS_WINCS_PASS)
-            {
-                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_GET_TIME\r\n");
-                wincs02_driverData.state = WINCS02_DRIVER_STATE_WAIT_FOR_TIME;
-            }
-            break;
-        }
-
-        case WINCS02_DRIVER_STATE_WAIT_FOR_TIME:
-        {
-            if (wincs02_driverData.SNTP_UP_STATUS == true)
-            {
-                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_WAIT_FOR_TIME\r\n");
-                wincs02_driverData.state = WINCS02_DRIVER_STATE_MQTT_CFG;
-            }
-            break;
-        }
-
         case WINCS02_DRIVER_STATE_MQTT_CFG:
         {
             if (SYS_WINCS_MQTT_SrvCtrl(SYS_WINCS_MQTT_CONFIG, &MQTT_CONFIG) == SYS_WINCS_PASS)
             {
-                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_MQTT_CFG\r\n");
+                //                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_MQTT_CFG\r\n");
                 wincs02_driverData.state = WINCS02_DRIVER_STATE_IDLE;
             }
             else
@@ -418,7 +382,46 @@ void WINCS02_DRIVER_Tasks(void)
         {
             if (WINCS02_DRIVER_Get_Task_Start_Status() == true)
             {
-                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_IDLE\r\n");
+                //                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_IDLE\r\n");
+                wincs02_driverData.state = WINCS02_DRIVER_STATE_EXIT_POWER_SAVE_MODE;
+            }
+            break;
+        }
+
+        case WINCS02_DRIVER_STATE_EXIT_POWER_SAVE_MODE:
+        {
+            if (WDRV_WINC_WifiPowerSaveEnableSet(wincs02_driverData.WINCS02_HANDLE, false) == WDRV_WINC_STATUS_OK)
+            {
+                //                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_EXIT_POWER_SAVE_MODE\r\n");
+                wincs02_driverData.state = WINCS02_DRIVER_STATE_WIFI_CONNECT;
+            }
+            else
+            {
+                wincs02_driverData.state = WINCS02_DRIVER_STATE_ERROR;
+            }
+            break;
+        }
+
+        case WINCS02_DRIVER_STATE_WIFI_CONNECT:
+        {
+            if (SYS_WINCS_WIFI_SrvCtrl(SYS_WINCS_WIFI_STA_CONNECT, &WIFI_CONFIG) == SYS_WINCS_PASS)
+            {
+                //                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_WIFI_CONNECT\r\n");
+                wincs02_driverData.state = WINCS02_DRIVER_STATE_WAIT_FOR_IPV4;
+            }
+            else
+            {
+                wincs02_driverData.state = WINCS02_DRIVER_STATE_ERROR;
+            }
+            break;
+        }
+
+        case WINCS02_DRIVER_STATE_WAIT_FOR_IPV4:
+        {
+            if (wincs02_driverData.IPV4_ADDRESS_ASSIGN_STATUS == true)
+            {
+                wincs02_driverData.IPV4_ADDRESS_ASSIGN_STATUS = false;
+                //                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_WAIT_FOR_MQTT_CONNECT\r\n");
                 wincs02_driverData.state = WINCS02_DRIVER_STATE_MQTT_CONNECT;
             }
             break;
@@ -428,7 +431,7 @@ void WINCS02_DRIVER_Tasks(void)
         {
             if (SYS_WINCS_MQTT_SrvCtrl(SYS_WINCS_MQTT_CONNECT, &MQTT_CONFIG) == SYS_WINCS_PASS)
             {
-                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_MQTT_CONNECT\r\n");
+                //                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_MQTT_CONNECT\r\n");
                 wincs02_driverData.state = WINCS02_DRIVER_STATE_WAIT_FOR_MQTT_CONNECT;
             }
             else
@@ -442,7 +445,7 @@ void WINCS02_DRIVER_Tasks(void)
         {
             if (wincs02_driverData.MQTT_CONNECT_STATUS == true)
             {
-                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_WAIT_FOR_MQTT_CONNECT\r\n");
+                //                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_WAIT_FOR_MQTT_CONNECT\r\n");
                 wincs02_driverData.state = WINCS02_DRIVER_STATE_SET_MQTT_PUBLISH_PAYLOAD;
             }
             break;
@@ -451,8 +454,7 @@ void WINCS02_DRIVER_Tasks(void)
         case WINCS02_DRIVER_STATE_SET_MQTT_PUBLISH_PAYLOAD:
         {
             WINCS02_DRIVER_Set_Message_Payload();
-            WINCS02_DRIVER_Set_MQTT_Publish_Payload();
-            SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_SET_MQTT_PUBLISH_PAYLOAD\r\n");
+            //            SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_SET_MQTT_PUBLISH_PAYLOAD\r\n");
             wincs02_driverData.state = WINCS02_DRIVER_STATE_MQTT_PUBLISH;
             break;
         }
@@ -461,7 +463,7 @@ void WINCS02_DRIVER_Tasks(void)
         {
             if (SYS_WINCS_MQTT_SrvCtrl(SYS_WINCS_MQTT_PUBLISH, &MQTT_PUBLISH) == SYS_WINCS_PASS)
             {
-                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_MQTT_PUBLISH\r\n");
+                //                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_MQTT_PUBLISH\r\n");
                 wincs02_driverData.state = WINCS02_DRIVER_STATE_WAIT_FOR_MQTT_PUBLISH;
             }
             break;
@@ -472,7 +474,7 @@ void WINCS02_DRIVER_Tasks(void)
             if (wincs02_driverData.MQTT_PUBLISH_COMPLETE == true)
             {
                 wincs02_driverData.MQTT_PUBLISH_COMPLETE = false;
-                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_WAIT_FOR_MQTT_PUBLISH\r\n");
+                //                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_WAIT_FOR_MQTT_PUBLISH\r\n");
                 wincs02_driverData.state = WINCS02_DRIVER_STATE_MQTT_DISCONNECT;
             }
             break;
@@ -482,7 +484,7 @@ void WINCS02_DRIVER_Tasks(void)
         {
             if (SYS_WINCS_MQTT_SrvCtrl(SYS_WINCS_MQTT_DISCONNECT, NULL) == SYS_WINCS_PASS)
             {
-                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_MQTT_DISCONNECT\r\n");
+                //                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_MQTT_DISCONNECT\r\n");
                 wincs02_driverData.state = WINCS02_DRIVER_STATE_WAIT_FOR_MQTT_DISCONNECT;
             }
             break;
@@ -492,32 +494,46 @@ void WINCS02_DRIVER_Tasks(void)
         {
             if (wincs02_driverData.MQTT_CONNECT_STATUS == false)
             {
-                WINCS02_DRIVER_Set_Task_Completed_Status(true);
-                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_WAIT_FOR_MQTT_DISCONNECT\r\n");
-                wincs02_driverData.state = WINCS02_DRIVER_STATE_IDLE;
+                //                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_WAIT_FOR_MQTT_DISCONNECT\r\n");
+                wincs02_driverData.state = WINCS02_DRIVER_STATE_WIFI_DISCONNECT;
             }
             break;
         }
 
-            //        case WINCS02_DRIVER_STATE_WAIT_FOR_MQTT_DISCONNECT:
-            //        {
-            //            static uint32_t disconnect_timeout_ticks = 0;
-            //
-            //            if (wincs02_driverData.MQTT_CONNECT_STATUS == false)
-            //            {
-            //                disconnect_timeout_ticks = 0;
-            //                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_WAIT_FOR_MQTT_DISCONNECT\r\n");
-            //                wincs02_driverData.state = WINCS02_DRIVER_STATE_WIFI_DISCONNECT;
-            //            }
-            //            else if (++disconnect_timeout_ticks > 200000) // ~2-3 seconds depending on task frequency
-            //            {
-            //                disconnect_timeout_ticks = 0;
-            //                SYS_CONSOLE_MESSAGE("WARN: MQTT Disconnect Timeout! Forcing Wi-Fi disconnect\r\n");
-            //                wincs02_driverData.MQTT_CONNECT_STATUS = false;
-            //                wincs02_driverData.state = WINCS02_DRIVER_STATE_WIFI_DISCONNECT;
-            //            }
-            //            break;
-            //        }
+        case WINCS02_DRIVER_STATE_WIFI_DISCONNECT:
+        {
+            if (SYS_WINCS_WIFI_SrvCtrl(SYS_WINCS_WIFI_STA_DISCONNECT, NULL) == SYS_WINCS_PASS)
+            {
+                //                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_WIFI_DISCONNECT\r\n");
+                wincs02_driverData.state = WINCS02_DRIVER_STATE_WAIT_FOR_WIFI_DISCONNECT;
+            }
+            break;
+        }
+
+        case WINCS02_DRIVER_STATE_WAIT_FOR_WIFI_DISCONNECT:
+        {
+            if (wincs02_driverData.WIFI_CONNECT_STATUS == false)
+            {
+                //                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_WAIT_FOR_WIFI_DISCONNECT\r\n");
+                wincs02_driverData.state = WINCS02_DRIVER_STATE_ENTER_POWER_SAVE_MODE;
+            }
+            break;
+        }
+
+        case WINCS02_DRIVER_STATE_ENTER_POWER_SAVE_MODE:
+        {
+            if (WDRV_WINC_WifiPowerSaveEnableSet(wincs02_driverData.WINCS02_HANDLE, true) == WDRV_WINC_STATUS_OK)
+            {
+                WINCS02_DRIVER_Set_Task_Completed_Status(true);
+                //                SYS_CONSOLE_MESSAGE("WINCS02_DRIVER_STATE_ENTER_POWER_SAVE_MODE\r\n");
+                wincs02_driverData.state = WINCS02_DRIVER_STATE_IDLE;
+            }
+            else
+            {
+                wincs02_driverData.state = WINCS02_DRIVER_STATE_ERROR;
+            }
+            break;
+        }
 
         case WINCS02_DRIVER_STATE_ERROR:
         {

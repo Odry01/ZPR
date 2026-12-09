@@ -572,14 +572,14 @@
         <targetDevice>PIC32CM2532LE00048</targetDevice>
         <targetHeader></targetHeader>
         <targetPluginBoard></targetPluginBoard>
-        <platformTool>jlink</platformTool>
+        <platformTool>noID</platformTool>
         <languageToolchain>XC32</languageToolchain>
         <languageToolchainVersion>6.00</languageToolchainVersion>
         <platform>3</platform>
       </toolsSet>
       <packs>
-        <pack name="CMSIS" vendor="ARM" version="6.3.0"/>
-        <pack name="PIC32CM-LE_DFP" vendor="Microchip" version="1.4.336"/>
+        <pack name="CMSIS" vendor="ARM" version="6.4.0"/>
+        <pack name="PIC32CM-LE_DFP" vendor="Microchip" version="1.5.362"/>
       </packs>
       <ScriptingSettings>
       </ScriptingSettings>
@@ -611,7 +611,6 @@
       <C32>
         <property key="additional-warnings" value="false"/>
         <property key="addresss-attribute-use" value="false"/>
-        <property key="appendMe" value=""/>
         <property key="cast-align" value="false"/>
         <property key="code-model" value="default"/>
         <property key="const-model" value="default"/>
@@ -690,7 +689,6 @@
         <property key="additional-options-use-response-files" value="false"/>
         <property key="additional-options-write-sla" value="false"/>
         <property key="allocate-dinit" value="false"/>
-        <property key="appendMe" value=""/>
         <property key="code-dinit" value="false"/>
         <property key="ebase-addr" value=""/>
         <property key="enable-check-sections" value="false"/>
@@ -736,7 +734,6 @@
       <C32CPP>
         <property key="additional-warnings" value="false"/>
         <property key="addresss-attribute-use" value="false"/>
-        <property key="appendMe" value=""/>
         <property key="check-new" value="false"/>
         <property key="eh-specs" value="true"/>
         <property key="enable-app-io" value="false"/>
@@ -817,7 +814,7 @@
         <property key="script.has_reset" value="true"/>
         <property key="script.log_level" value="1"/>
         <property key="script.reset_delay" value="0"/>
-        <property key="script.show_output" value="false"/>
+        <property key="script.show_output" value="true"/>
         <property key="x.erase.type" value="ChipEraseAll"/>
         <property key="x.jlinkerase" value="true"/>
       </Tool>
@@ -854,7 +851,7 @@
         <property key="script.has_reset" value="true"/>
         <property key="script.log_level" value="1"/>
         <property key="script.reset_delay" value="0"/>
-        <property key="script.show_output" value="false"/>
+        <property key="script.show_output" value="true"/>
         <property key="x.erase.type" value="ChipEraseAll"/>
         <property key="x.jlinkerase" value="true"/>
       </jlink>

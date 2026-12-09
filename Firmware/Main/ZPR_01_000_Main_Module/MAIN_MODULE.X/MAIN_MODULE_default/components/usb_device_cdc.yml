@@ -1,6 +1,6 @@
 configVersion: 1.0.0
 componentName: usb_device_cdc
-coreVersion: 5.9.0
+coreVersion: 5.9.2
 device: PIC32CM2532LE00048
 library: []
 dependency:
@@ -23,7 +23,7 @@ data:
       - attributes:
           id: usb_device_cdc
           x: '5'
-          y: '354'
+          y: '355'
         type: ElementPosition
       type: ElementPositions
     type: ComponentGraph

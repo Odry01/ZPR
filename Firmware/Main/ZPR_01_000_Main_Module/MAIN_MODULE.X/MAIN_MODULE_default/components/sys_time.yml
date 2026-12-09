@@ -1,6 +1,6 @@
 configVersion: 1.0.0
 componentName: sys_time
-coreVersion: 5.9.0
+coreVersion: 5.9.2
 device: PIC32CM2532LE00048
 library: []
 dependency:
@@ -99,6 +99,12 @@ data:
       attributes:
         id: SYS_TIME_MAX_TIMERS
         label: Number of Clients
+      children:
+      - children:
+        - attributes:
+            value: '7'
+          type: User
+        type: Values
       type: Integer
     SYS_TIME_TICK_RATE_MS:
       attributes:

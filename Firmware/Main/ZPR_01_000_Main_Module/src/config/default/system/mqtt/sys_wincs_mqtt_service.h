@@ -93,6 +93,11 @@ typedef enum
     /**<Trigger Disconnect from MQTT Broker*/        
     SYS_WINCS_MQTT_DISCONNECT, 
 
+    /**<Subscribe to QoS0 Topics */        
+    SYS_WINCS_MQTT_SUBS_TOPIC,  
+                         
+    /**<UNSubscribe to Topic */        
+    SYS_WINCS_MQTT_UNSUBSCRIBE, 
 
     /**<Publis to MQTT Broker*/
     SYS_WINCS_MQTT_PUBLISH,              
@@ -327,6 +332,25 @@ typedef struct
 } SYS_WINCS_MQTT_CFG_t;
 
 
+// *****************************************************************************
+/* MQTT Subscribe Properties
+
+  Summary:
+    MQTT subscription properties.
+
+  Description:
+    Properties to be applied to MQTT subscription requests.
+
+  Remarks:
+    None.
+*/
+
+typedef struct
+{
+    /* Subscription Identifier. */
+    uint32_t                        subscriptionIdentifer;
+
+} SYS_WINCS_MQTT_SUB_PROP;
 
 // *****************************************************************************
 /**
@@ -361,6 +385,8 @@ typedef struct
     /**< Protocol version */
     SYS_WINCS_MQTT_PROTO_VER        protoVer;
 
+    /**< Subscription Identifier */
+    SYS_WINCS_MQTT_SUB_PROP         subscribeProp;
 
     /**< MQTT publish properties */
     SYS_WINCS_MQTT_PUB_PROP         publishProp;

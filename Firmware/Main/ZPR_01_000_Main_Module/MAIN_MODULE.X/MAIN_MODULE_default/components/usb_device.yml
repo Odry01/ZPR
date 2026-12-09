@@ -1,6 +1,6 @@
 configVersion: 1.0.0
 componentName: usb_device
-coreVersion: 5.9.0
+coreVersion: 5.9.2
 device: PIC32CM2532LE00048
 library: []
 dependency:
@@ -93,6 +93,7 @@ data:
     CONFIG_USB_DEVICE_MSD_DISK_IMAGE:
       attributes:
         id: CONFIG_USB_DEVICE_MSD_DISK_IMAGE
+        label: CONFIG_USB_DEVICE_MSD_DISK_IMAGE
       children:
       - children:
         - attributes:
@@ -104,23 +105,28 @@ data:
     CONFIG_USB_DEVICE_PRODUCT_STRING_DESCRIPTOR:
       attributes:
         id: CONFIG_USB_DEVICE_PRODUCT_STRING_DESCRIPTOR
+        label: Product String Selection
       children:
       - children:
         - attributes:
             id: usb_device
-            value: Enter Product String Here
+            value: Simple CDC Device Demo
           type: Dynamic
         type: Values
       type: String
     CONFIG_USB_DEVICE_PRODUCT_ID_IDX0:
       attributes:
         id: CONFIG_USB_DEVICE_PRODUCT_ID_IDX0
+        label: Product ID
       children:
       - children:
         - attributes:
             id: usb_device
-            value: '0x0000'
+            value: '0x000A'
           type: Dynamic
+        - attributes:
+            value: '0x0001'
+          type: User
         type: Values
       type: String
     CONFIG_USB_DEVICE_SERIAL_NUMBER_STRING_ENABLE:
@@ -133,4 +139,31 @@ data:
           type: User
         type: Values
       type: Boolean
+    CONFIG_USB_DEVICE_PRODUCT_ID_SELECTION_IDX0:
+      attributes:
+        id: CONFIG_USB_DEVICE_PRODUCT_ID_SELECTION_IDX0
+        label: Product ID Selection
+      children:
+      - children:
+        - attributes:
+            value: cdc_com_port_single_demo
+          type: User
+        type: Values
+      type: Combo
+    CONFIG_USB_DEVICE_MANUFACTURER_STRING:
+      attributes:
+        id: CONFIG_USB_DEVICE_MANUFACTURER_STRING
+        label: Manufacturer String
+      children:
+      - children:
+        - attributes:
+            value: UWB in Pilsen
+          type: User
+        type: Values
+      type: String
+    CONFIG_USB_DEVICE_MAX_POWER:
+      attributes:
+        id: CONFIG_USB_DEVICE_MAX_POWER
+        label: Maximum Power (mA)
+      type: Integer
   userData: {}

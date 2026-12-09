@@ -1,6 +1,6 @@
 configVersion: 1.0.0
 componentName: sysMqttRNWF
-coreVersion: 5.9.0
+coreVersion: 5.9.2
 device: PIC32CM2532LE00048
 library: []
 dependency:
@@ -191,7 +191,7 @@ data:
         type: Attributes
       - children:
         - attributes:
-            value: '300'
+            value: '30'
           type: User
         type: Values
       type: Integer
@@ -299,7 +299,7 @@ data:
         type: Attributes
       - children:
         - attributes:
-            value: ZPR/Sensor
+            value: ZPR/Sensor/Data/In
           type: User
         type: Values
       type: String
@@ -345,11 +345,23 @@ data:
       attributes:
         id: SYS_RNWF_MQTT_SUBSCRIBE
         label: Subscribe
+      children:
+      - children:
+        - attributes:
+            value: 'true'
+          type: User
+        type: Values
       type: Boolean
     SYS_RNWF_MQTT_SUB_TOPIC0:
       attributes:
         id: SYS_RNWF_MQTT_SUB_TOPIC0
         label: Sub Topic 0
+      children:
+      - children:
+        - attributes:
+            value: ZPR/Sensor/Data/Out
+          type: User
+        type: Values
       type: String
     SYS_RNWF_MQTT_SUB_TOPIC1:
       attributes:
@@ -375,6 +387,12 @@ data:
       attributes:
         id: SYS_RNWF_MQTT_SUB_TOPIC_QOS0
         label: 'QoS '
+      children:
+      - children:
+        - attributes:
+            value: QOS1
+          type: User
+        type: Values
       type: Combo
     SYS_RNWF_MQTT_SUB_TOPIC_QOS1:
       attributes:
