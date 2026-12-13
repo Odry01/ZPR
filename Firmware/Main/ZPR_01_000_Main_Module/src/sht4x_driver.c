@@ -204,7 +204,7 @@ void SHT4X_DRIVER_Tasks(void)
         case SHT4X_DRIVER_STATE_INIT:
         {
             SHT4X_DRIVER_Set_I2C_Address();
-            sht4x_driverData.I2C_HANDLE = DRV_I2C_Open(DRV_I2C_INDEX_0, DRV_IO_INTENT_READWRITE);
+            sht4x_driverData.I2C_HANDLE = DRV_I2C_Open(DRV_I2C_INDEX_1, DRV_IO_INTENT_READWRITE);
             sht4x_driverData.state = SHT4X_DRIVER_STATE_CHECK_I2C_HANDLER;
             break;
         }

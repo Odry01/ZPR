@@ -34,5 +34,5 @@ MP_CPPC_DIR="C:\Applications\Microchip\XC32\bin"
 MP_AS_DIR="C:\Applications\Microchip\XC32\bin"
 MP_LD_DIR="C:\Applications\Microchip\XC32\bin"
 MP_AR_DIR="C:\Applications\Microchip\XC32\bin"
-CMSIS_DIR=C:/Users/ondre/.mchp_packs/ARM/CMSIS/6.4.0
 DFP_DIR=C:/Users/ondre/.mchp_packs/Microchip/PIC32CM-LE_DFP/1.5.362
+CMSIS_DIR=C:/Users/ondre/.mchp_packs/ARM/CMSIS/6.4.0
